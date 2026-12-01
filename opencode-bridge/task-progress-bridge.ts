@@ -1,7 +1,9 @@
-// Mirrors OpenCode activity into Mandara's built-in `progress` plugin.
+// Mirrors OpenCode activity into Mandara's built-in `progress` board, which it
+// shares with the Codex agent bridge (agent-task-bridge). One bar chip then
+// shows either agent: a running light plus "+N" when both are active.
 //
 // Three layers, no polling of raw event payloads:
-//   1. Mandara's board - read back with `progress list`, reconciled on a timer
+//   1. The shared board - read back with `progress list`, reconciled on a timer
 //   2. OpenCode turn   - session.execution.* / tool / permission events
 //   3. OS shell processes - shell events carry pid and exit status; a liveness
 //                           check on each beat catches a lost process
@@ -49,8 +51,8 @@ function run(words: string[]) {
     () =>
       new Promise<void>((resolve) => {
         const child = spawn(MANDARA, ['msg', ...words], { stdio: 'ignore' });
-        child.on('error', () => resolve());
-        child.on('close', () => resolve());
+        child.once('error', () => resolve());
+        child.once('close', () => resolve());
       }),
   );
 }
@@ -139,6 +141,9 @@ function shellLabel(): string {
   return `${shells.size} shells`;
 }
 
+// The built-in board is shared with the Codex bridge, so reconcile against the
+// real board rather than a private mirror: a task another producer changed or
+// removed is visible here too.
 function readBoard(): Record<string, any> {
   try {
     const raw = execFileSync(MANDARA, ['msg', '--json', 'progress', 'list'], {

@@ -2,10 +2,12 @@
 
 Repository: https://github.com/tekwiz99/mandara-task-progress (`mandara-plugin` topic).
 
-The live desktop uses Mandara's **built-in `progress` plugin** with a small
-local patch (PR [#252](https://github.com/theHamdiz/mandara/pull/252)) and the
-OpenCode bridge in `opencode-bridge/`. The Wasm plugin in this repo is the
-original standalone version, kept for reference and manual tasks.
+The live desktop monitors **both OpenCode and Codex** through Mandara's shared
+built-in `progress` board: the OpenCode bridge in `opencode-bridge/` and
+`agent-task-bridge` both publish `mandara msg progress …`, so one bar chip shows
+either agent and the panel lists both. The standalone Rust/Wasm plugin and CLI
+in `~/Projects/mandara-separate/plugins/task-progress/` are kept as a
+single-task reference implementation.
 
 ## The indicator
 
